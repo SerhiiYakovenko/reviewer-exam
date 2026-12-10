@@ -14,6 +14,7 @@ Needs: PR-Agent importable, GITHUB_TOKEN, GITHUB_REPOSITORY, and one model route
 """
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -114,6 +115,18 @@ def find_pull_request(repo, branch, token):
     return max(pulls, key=lambda pull: (pull["state"] == "open", pull["number"]))["html_url"]
 
 
+def failure_reason(stdout, stderr):
+    """Return the lines that say why a review failed.
+
+    PR-Agent logs to stdout and prints its whole help text after an error, so the
+    end of the output is the help, not the reason.
+    """
+    text = re.sub(r"\x1b\[[0-9;]*m", "", f"{stdout}\n{stderr}")
+    before_help = text.split("usage:")[0]
+    reasons = [line.strip() for line in before_help.splitlines() if re.search(r"Error|Exception|ERROR", line)]
+    return "\n".join(reasons[-8:]) or before_help[-1500:]
+
+
 def run_review(pr_url, args, env):
     """Run one headless review. Return the parsed review, or None if the run failed."""
     with tempfile.TemporaryDirectory() as folder:
@@ -131,7 +144,7 @@ def run_review(pr_url, args, env):
             print(f"A review of {pr_url} timed out", file=sys.stderr)
             return None
         if not output.exists():
-            print(f"A review of {pr_url} failed (exit {done.returncode}):\n{done.stderr[-1500:]}", file=sys.stderr)
+            print(f"A review of {pr_url} failed (exit {done.returncode}):\n{failure_reason(done.stdout, done.stderr)}", file=sys.stderr)
             return None
         parsed = json.loads(output.read_text())
         parsed["seconds"] = round(time.monotonic() - started, 1)
@@ -195,13 +208,15 @@ def main(path):
     env = {
         **os.environ,
         **model_settings(os.environ),
+        # Suite-wide settings go in the environment: the reviewer refuses some of them as flags.
+        **{name: str(value) for name, value in (suite.get("settings") or {}).items()},
         "GITHUB.USER_TOKEN": token,
         "GITHUB.DEPLOYMENT_TYPE": "user",
     }
 
     urls = {group["branch"]: find_pull_request(repo, group["branch"], token) for group in suite["pull_requests"]}
     jobs = [
-        (variant["name"], branch, [*suite.get("settings", []), *variant["args"]])
+        (variant["name"], branch, list(variant["args"]))
         for variant in suite["variants"]
         for branch in urls
         for _ in range(suite["runs"])

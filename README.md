@@ -31,7 +31,7 @@ The marker re-runs the reviewer on each pull request three times per setting and
 4. Comment `/review` on a pull request to see one review. Run the Evals workflow from the Actions tab to see the score.
 5. To compare two models, deploy a second one, name the deployment `review-small`, put its model name in the variable `AZURE_OPENAI_MODEL_SMALL`, and pick it when you run the workflow.
 
-No Azure account? Set one secret named `OPENAI_KEY` and leave the Azure settings empty: the marker then uses OpenAI, and in `pr_agent.yml` you keep `OPENAI_KEY` and delete the five Azure lines.
+No Azure account? Set one secret named `OPENAI_KEY` and leave the Azure settings empty: the marker then uses OpenAI, and in `pr_agent.yml` you keep `OPENAI_KEY` and delete the six Azure lines below it.
 
 The same test pull requests work with any reviewer that comments on pull requests, GitHub Copilot code review included. Only the marker's input changes.
 

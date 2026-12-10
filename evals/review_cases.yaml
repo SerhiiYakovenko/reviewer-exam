@@ -5,8 +5,8 @@
 
 runs: 3           # independent reviews, per variant, per pull request
 
-settings:         # applied to every variant
-  - --config.reasoning_effort=low
+settings:         # applied to every review, as reviewer settings in the environment
+  config.reasoning_effort: low
 
 variants:
   - name: defaults

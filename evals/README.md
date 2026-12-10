@@ -43,7 +43,7 @@ When a real review misses something, add a pull request that reproduces it, then
 
 ## Measure a setting
 
-Add a `variants` entry with the flags you want to compare, then read the columns side by side. Each flag is the same one you could type after `/review` in a comment.
+Add a `variants` entry with the flags you want to compare, then read the columns side by side. Each flag is the same one you could type after `/review` in a comment. Settings that apply to every review go under `settings`, as names and values; the reviewer refuses some of them as flags, for example `config.reasoning_effort`.
 
 ## Limits
 
