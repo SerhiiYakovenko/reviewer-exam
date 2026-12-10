@@ -1,0 +1,47 @@
+name: Evals
+run-name: Exam on ${{ inputs.deployment || vars.AZURE_OPENAI_DEPLOYMENT }}
+
+on:
+  pull_request:
+    paths: ["evals/**", ".github/workflows/evals.yml"]
+  workflow_dispatch:
+    inputs:
+      deployment:
+        description: Azure OpenAI deployment that sits the exam
+        type: choice
+        default: review-large
+        options:
+          - review-large
+          - review-small
+
+permissions:
+  contents: read
+  issues: read
+  pull-requests: read
+
+jobs:
+  review-evals:
+    # Pull requests from forks get no secrets, so skip them.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    container: pragent/pr-agent:0.51.0-github_action   # a real version pin
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test the graders
+        run: python -m unittest discover -s evals
+      - name: Run the review evals
+        env:
+          AZURE_OPENAI_KEY: ${{ secrets.AZURE_OPENAI_KEY }}
+          AZURE_OPENAI_ENDPOINT: ${{ secrets.AZURE_OPENAI_ENDPOINT }}
+          AZURE_OPENAI_API_VERSION: ${{ vars.AZURE_OPENAI_API_VERSION }}
+          # One deployment serves one model, so the model name follows the deployment.
+          AZURE_OPENAI_DEPLOYMENT: ${{ inputs.deployment || vars.AZURE_OPENAI_DEPLOYMENT }}
+          AZURE_OPENAI_MODEL: ${{ inputs.deployment == 'review-small' && vars.AZURE_OPENAI_MODEL_SMALL || vars.AZURE_OPENAI_MODEL }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python evals/run_evals.py evals/review_cases.yaml
+      - name: Keep the raw reviews
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reviews
+          path: evals-output/
