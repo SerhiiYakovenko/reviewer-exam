@@ -1,0 +1,35 @@
+# .github/workflows/pr_agent.yml
+name: PR Agent
+
+on:
+  pull_request:
+    types: [opened, reopened, ready_for_review]
+  issue_comment:
+
+permissions:
+  issues: write
+  pull-requests: write
+  contents: write
+
+jobs:
+  pr_agent_job:
+    # Only the repository owner can start a review, so a stranger cannot spend the budget.
+    if: ${{ github.event.sender.login == github.repository_owner }}
+    runs-on: ubuntu-latest
+    name: Run PR Agent
+    steps:
+      - name: PR Agent
+        uses: docker://pragent/pr-agent:0.51.0-github_action   # a real version pin; the action's own tags float
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}                 # provided by Actions
+          OPENAI_KEY: ${{ secrets.AZURE_OPENAI_KEY }}               # the key of the Azure OpenAI resource
+          OPENAI.API_TYPE: "azure"
+          OPENAI.API_BASE: ${{ secrets.AZURE_OPENAI_ENDPOINT }}     # https://<resource>.openai.azure.com
+          OPENAI.API_VERSION: ${{ vars.AZURE_OPENAI_API_VERSION }}
+          OPENAI.DEPLOYMENT_ID: ${{ vars.AZURE_OPENAI_DEPLOYMENT }} # the name you gave the deployment
+          config.model: ${{ vars.AZURE_OPENAI_MODEL }}              # the model behind that deployment
+          config.fallback_models: '[]'                              # one deployment serves one model
+          config.reasoning_effort: "low"
+          github_action_config.auto_review: "true"
+          github_action_config.auto_describe: "true"
+          github_action_config.auto_improve: "false"
