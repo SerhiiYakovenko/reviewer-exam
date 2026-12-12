@@ -31,6 +31,7 @@ jobs:
           config.fallback_models: '[]'                              # one deployment serves one model
           config.custom_model_max_tokens: ${{ vars.AZURE_OPENAI_MAX_TOKENS || '-1' }}   # only needed for a model the reviewer does not know yet
           litellm.drop_params: "true"                               # drop a request parameter the model rejects, such as temperature
+          config.no_temperature_models: '["gpt-6.2-sol"]'           # a deployment named by role hides the model from the library, so say it here
           config.reasoning_effort: "low"
           github_action_config.auto_review: "true"
           github_action_config.auto_describe: "true"
