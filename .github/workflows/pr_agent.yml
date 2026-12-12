@@ -29,6 +29,7 @@ jobs:
           OPENAI.DEPLOYMENT_ID: ${{ vars.AZURE_OPENAI_DEPLOYMENT }} # the name you gave the deployment
           config.model: ${{ vars.AZURE_OPENAI_MODEL }}              # the model behind that deployment
           config.fallback_models: '[]'                              # one deployment serves one model
+          config.custom_model_max_tokens: ${{ vars.AZURE_OPENAI_MAX_TOKENS || '-1' }}   # only needed when the model is newer than the reviewer
           config.reasoning_effort: "low"
           github_action_config.auto_review: "true"
           github_action_config.auto_describe: "true"

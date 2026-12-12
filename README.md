@@ -27,11 +27,12 @@ The marker re-runs the reviewer on each pull request three times per setting and
 
 1. Copy the two workflow files and the `evals` folder into a repository you own, and open pull requests for your own test branches.
 2. Create an Azure OpenAI resource and deploy a model. Microsoft's guide: https://learn.microsoft.com/azure/ai-foundry/openai/how-to/create-resource
-3. Add two repository secrets, `AZURE_OPENAI_KEY` and `AZURE_OPENAI_ENDPOINT`, and three repository variables, `AZURE_OPENAI_DEPLOYMENT`, `AZURE_OPENAI_MODEL` and `AZURE_OPENAI_API_VERSION` (Settings, then Secrets and variables, then Actions).
+3. Add two repository secrets, `AZURE_OPENAI_KEY` and `AZURE_OPENAI_ENDPOINT`, and four repository variables, `AZURE_OPENAI_DEPLOYMENT`, `AZURE_OPENAI_MODEL`, `AZURE_OPENAI_API_VERSION` and `AZURE_OPENAI_MODELS` (Settings, then Secrets and variables, then Actions).
 4. Comment `/review` on a pull request to see one review. Run the Evals workflow from the Actions tab to see the score.
-5. To compare two models, deploy a second one, name the deployment `review-small`, put its model name in the variable `AZURE_OPENAI_MODEL_SMALL`, and pick it when you run the workflow.
+5. To compare models, deploy another one, add its deployment name to the `deployment` options in `evals.yml`, and describe each deployment in the variable `AZURE_OPENAI_MODELS`, for example `{"review-small": {"model": "gpt-5.4-mini"}}`. Then pick the deployment when you run the workflow.
+6. If the model is newer than the reviewer, the reviewer has no token limit for it and stops. Give it one: the variable `AZURE_OPENAI_MAX_TOKENS` for the review workflow, and `"max_tokens"` in the map for the exam.
 
-No Azure account? Set one secret named `OPENAI_KEY` and leave the Azure settings empty: the marker then uses OpenAI, and in `pr_agent.yml` you keep `OPENAI_KEY` and delete the six Azure lines below it.
+No Azure account? Set one secret named `OPENAI_KEY` and leave the Azure settings empty: the marker then uses OpenAI, and in `pr_agent.yml` you keep `OPENAI_KEY` and delete the seven Azure lines below it.
 
 The same test pull requests work with any reviewer that comments on pull requests, GitHub Copilot code review included. Only the marker's input changes.
 

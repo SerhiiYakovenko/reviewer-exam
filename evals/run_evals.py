@@ -37,7 +37,7 @@ def model_settings(environ):
     PR-Agent's documentation.
     """
     if environ.get("AZURE_OPENAI_ENDPOINT"):
-        return {
+        settings = {
             "OPENAI.KEY": environ["AZURE_OPENAI_KEY"],
             "OPENAI.API_TYPE": "azure",
             "OPENAI.API_BASE": environ["AZURE_OPENAI_ENDPOINT"],
@@ -46,6 +46,10 @@ def model_settings(environ):
             "config.model": environ["AZURE_OPENAI_MODEL"],
             "config.fallback_models": "[]",  # one deployment serves one model
         }
+        # A model newer than the reviewer has no token limit on file, and the reviewer will not guess one.
+        if environ.get("AZURE_OPENAI_MAX_TOKENS"):
+            settings["config.custom_model_max_tokens"] = environ["AZURE_OPENAI_MAX_TOKENS"]
+        return settings
     return {"OPENAI.KEY": environ["OPENAI_KEY"]}
 
 

@@ -95,6 +95,11 @@ class ModelRouteTest(unittest.TestCase):
         self.assertEqual(settings["config.model"], "some-model")
         self.assertEqual(settings["config.fallback_models"], "[]")
 
+    def test_token_limit_is_passed_only_when_given(self):
+        self.assertNotIn("config.custom_model_max_tokens", model_settings(AZURE))
+        settings = model_settings({**AZURE, "AZURE_OPENAI_MAX_TOKENS": "922000"})
+        self.assertEqual(settings["config.custom_model_max_tokens"], "922000")
+
     def test_openai_route_without_an_endpoint(self):
         self.assertEqual(model_settings({"OPENAI_KEY": "not-a-real-key"}), {"OPENAI.KEY": "not-a-real-key"})
 
