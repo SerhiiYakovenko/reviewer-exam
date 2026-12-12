@@ -33,7 +33,7 @@ The marker re-runs the reviewer on each pull request three times per setting and
 6. If the reviewer does not know the model yet, it has no token limit for it and stops. Give it one: the variable `AZURE_OPENAI_MAX_TOKENS` for the review workflow, and `"max_tokens"` in the map for the exam.
 7. If you name a deployment by its role (`review-large`) and not by its model, the reviewer's model library can no longer tell what the model accepts. For a reasoning model that takes no temperature, list the model in `config.no_temperature_models`, as both workflows here do.
 
-No Azure account? Set one secret named `OPENAI_KEY` and leave the Azure settings empty: the marker then uses OpenAI, and in `pr_agent.yml` you keep `OPENAI_KEY` and delete the eight Azure lines below it.
+No Azure account? Set one secret named `OPENAI_KEY` and leave the Azure settings empty: the marker then uses OpenAI, and in `pr_agent.yml` you keep `OPENAI_KEY` and delete the lines below it from `OPENAI.API_TYPE` to `config.no_temperature_models`.
 
 The same test pull requests work with any reviewer that comments on pull requests, GitHub Copilot code review included. Only the marker's input changes.
 
