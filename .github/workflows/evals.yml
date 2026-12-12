@@ -9,9 +9,9 @@ on:
       deployment:
         description: Azure OpenAI deployment that sits the exam
         type: choice
-        default: gpt-6.2-sol
+        default: review-large
         options:
-          - gpt-6.2-sol
+          - review-large
           - review-small
 
 permissions:

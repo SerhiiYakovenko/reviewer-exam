@@ -29,7 +29,7 @@ The marker re-runs the reviewer on each pull request three times per setting and
 2. Create an Azure OpenAI resource and deploy a model. Microsoft's guide: https://learn.microsoft.com/azure/ai-foundry/openai/how-to/create-resource
 3. Add two repository secrets, `AZURE_OPENAI_KEY` and `AZURE_OPENAI_ENDPOINT`, and four repository variables, `AZURE_OPENAI_DEPLOYMENT`, `AZURE_OPENAI_MODEL`, `AZURE_OPENAI_API_VERSION` and `AZURE_OPENAI_MODELS` (Settings, then Secrets and variables, then Actions).
 4. Comment `/review` on a pull request to see one review. Run the Evals workflow from the Actions tab to see the score.
-5. To compare models, deploy another one, add its deployment name to the `deployment` options in `evals.yml`, and describe each deployment in the variable `AZURE_OPENAI_MODELS`, for example `{"review-small": {"model": "gpt-5.4-mini"}}`. Then pick the deployment when you run the workflow.
+5. To compare models, deploy another one, add its deployment name to the `deployment` options in `evals.yml`, and describe each deployment in the variable `AZURE_OPENAI_MODELS`, for example `{"review-large": {"model": "gpt-6.2-sol", "max_tokens": 922000}, "review-small": {"model": "gpt-5.4-mini"}}`. Then pick the deployment when you run the workflow.
 6. If the reviewer does not know the model yet, it has no token limit for it and stops. Give it one: the variable `AZURE_OPENAI_MAX_TOKENS` for the review workflow, and `"max_tokens"` in the map for the exam.
 
 No Azure account? Set one secret named `OPENAI_KEY` and leave the Azure settings empty: the marker then uses OpenAI, and in `pr_agent.yml` you keep `OPENAI_KEY` and delete the seven Azure lines below it.
