@@ -7,6 +7,7 @@ runs: 3           # independent reviews, per variant, per pull request
 
 settings:         # applied to every review, as reviewer settings in the environment
   config.reasoning_effort: low
+  litellm.drop_params: true   # drop a request parameter the model rejects, such as temperature
 
 variants:
   - name: defaults
