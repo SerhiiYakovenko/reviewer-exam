@@ -35,7 +35,7 @@ jobs:
           AZURE_OPENAI_ENDPOINT: ${{ secrets.AZURE_OPENAI_ENDPOINT }}
           AZURE_OPENAI_API_VERSION: ${{ vars.AZURE_OPENAI_API_VERSION }}
           # One deployment serves one model. The repository variable AZURE_OPENAI_MODELS maps each
-          # deployment to its model name and, for a model newer than the reviewer, its input-token limit.
+          # deployment to its model name and, for a model the reviewer does not know yet, its input-token limit.
           AZURE_OPENAI_DEPLOYMENT: ${{ inputs.deployment || vars.AZURE_OPENAI_DEPLOYMENT }}
           AZURE_OPENAI_MODEL: ${{ fromJSON(vars.AZURE_OPENAI_MODELS)[inputs.deployment || vars.AZURE_OPENAI_DEPLOYMENT].model }}
           AZURE_OPENAI_MAX_TOKENS: ${{ fromJSON(vars.AZURE_OPENAI_MODELS)[inputs.deployment || vars.AZURE_OPENAI_DEPLOYMENT].max_tokens }}
