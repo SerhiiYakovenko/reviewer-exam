@@ -33,6 +33,6 @@ jobs:
           litellm.drop_params: "true"                               # drop a request parameter the model rejects, such as temperature
           config.no_temperature_models: '["gpt-6.2-sol"]'           # a deployment named by role hides the model from the library, so say it here
           config.reasoning_effort: "low"
-          github_action_config.auto_review: "true"
-          github_action_config.auto_describe: "true"
+          github_action_config.auto_review: "false"      # in this repository the reviewer answers when asked: comment /review
+          github_action_config.auto_describe: "false"    # set these two to "true" to review every new pull request
           github_action_config.auto_improve: "false"
